@@ -12,7 +12,7 @@ form.addEventListener("submit", async (event) => {
     statusEl.textContent = "Thanks, we'll be in touch within one business day.";
     statusEl.classList.add("form-status--success");
 
-    return;
+    return form.reset();
   }
 
   const button = form.querySelector('button[type="submit"]');
@@ -21,7 +21,7 @@ form.addEventListener("submit", async (event) => {
   statusEl.className = "form-status";
 
   const data = Object.fromEntries(new FormData(form));
-  
+
   data.formStartTime = formStartTime;
 
   try {
