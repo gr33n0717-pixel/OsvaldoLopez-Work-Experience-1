@@ -42,7 +42,6 @@ app.post("/contact", (req, res) => {
     });
   }
 
-  console.log("REACHED SEND TO SUPPORT");
 
   sendToSupport({ name, email, message });
 
