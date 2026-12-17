@@ -2,7 +2,6 @@ const form = document.getElementById("contact-form");
 const statusEl = document.getElementById("form-status");
 const honeypotForm = document.querySelector("#support");
 const formStartTime = Date.now();
-const formEndTime = Date.now();
 
 form.addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -22,6 +21,8 @@ form.addEventListener("submit", async (event) => {
   statusEl.className = "form-status";
 
   const data = Object.fromEntries(new FormData(form));
+  
+  data.formStartTime = formStartTime;
 
   try {
     const response = await fetch("/contact", {

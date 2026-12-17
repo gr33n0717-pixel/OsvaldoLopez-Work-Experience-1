@@ -1,25 +1,50 @@
-const path = require('path');
-const express = require('express');
-const { sendToSupport } = require('./support');
+const path = require("path");
+const express = require("express");
+const { sendToSupport } = require("./support");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
-app.use(express.static(path.join(__dirname, '..', 'public'), { extensions: ['html'] }));
+app.use(
+  express.static(path.join(__dirname, "..", "public"), {
+    extensions: ["html"],
+  }),
+);
 
-app.post('/contact', (req, res) => {
-  const name = (req.body.name || '').trim();
-  const email = (req.body.email || '').trim();
-  const message = (req.body.message || '').trim();
+app.post("/contact", (req, res) => {
+  const name = (req.body.name || "").trim();
+  const email = (req.body.email || "").trim();
+  const message = (req.body.message || "").trim();
+  const support = (req.body.customer_support || "").trim();
+  const formStartTime = req.body.formStartTime;
+
+  const successResponse = {
+    ok: true,
+    message: "Thanks, we'll be in touch within one business day.",
+  };
 
   if (!name || !email || !message) {
-    return res.status(400).json({ ok: false, error: 'Please fill in your name, email and message.' });
+    return res.status(400).json({
+      ok: false,
+      error: "Please fill in your name, email and message.",
+    });
+  }
+
+  if (!Number.isFinite(formStartTime)) {
+    return res.status(200).json(successResponse);
+  }
+
+  const elapsedTime = (Date.now() - formStartTime) / 1000;
+
+  if (support || elapsedTime < 3) {
+    return res.status(200).json(successResponse);
   }
 
   sendToSupport({ name, email, message });
-  res.json({ ok: true });
+
+  return res.status(200).json(successResponse);
 });
 
 app.listen(PORT, () => {
